@@ -1,0 +1,34 @@
+dataset: cifar10
+data_dir: ./data
+img_size: 32
+img_channels: 3
+classes: [3, 5, 7]
+batch_size: 128
+num_workers: 2
+
+timesteps: 1000
+schedule: linear
+beta_start: 0.0001
+beta_end: 0.02
+
+base_ch: 64
+time_dim: 256
+dropout: 0.1
+ema_decay: 0.9999
+
+epochs: 400
+lr: 0.0002
+lr_schedule: cosine
+warmup_epochs: 5
+eta_min: 0.00001
+weight_decay: 0.0
+grad_clip: 1.0
+amp: true
+seed: 42
+
+out_dir: ./runs/exp2
+sample_every: 25
+save_every: 10
+snapshot_every: 25
+num_sample_images: 16
+log_csv: true

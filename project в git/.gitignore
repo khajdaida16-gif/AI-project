@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Крупные наборы данных и весовые файлы (не коммитить)
+data/train/
+data/val/
+data/test/
+data/cifar-10-batches-py/
+data/*.tar.gz
+notebooks/data/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.npz
+
+# Сгенерированные изображения и тяжёлые артефакты запусков
+runs/**/*.png
+runs/**/*.jpg
+runs/**/*.jpeg
+!reports/**
+
+# Секреты и окружение
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

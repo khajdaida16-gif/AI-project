@@ -1,0 +1,5 @@
+source,checkpoint,postprocess,n,fid_logged,fid_recomputed,sd_recomputed,below_sd
+E3 ema_best,ema_best,none,30,232.19,235.82,226.76,false
+E3 best snapshot by FID,ema_epoch_0175,none,30,,236.55,226.76,false
+E3 ema_best postprocessed,ema_best,sharpness=2.2 contrast=1.05,30,,226.23,226.76,true
+Stable Diffusion baseline,stable_diffusion_selected,none,30,223.33,226.76,226.76,false

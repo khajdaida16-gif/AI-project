@@ -1,0 +1,24 @@
+{
+    "config": "configs\\train_cifar10_exp3.yaml",
+    "onnx": "models\\unet_exp3.onnx",
+    "sampler": "ddim",
+    "steps": 200,
+    "eta": 0.0,
+    "n": 300,
+    "seed": 42,
+    "guidance": 3.0,
+    "num_classes": 3,
+    "classes": [
+        3,
+        5,
+        7
+    ],
+    "class_ids": {
+        "0": 100,
+        "1": 100,
+        "2": 100
+    },
+    "batch_size": 50,
+    "seconds": 2298.443144699999,
+    "seconds_per_image": 7.661477148999996
+}

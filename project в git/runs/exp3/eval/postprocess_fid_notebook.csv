@@ -1,0 +1,5 @@
+method,postprocess,fid,source
+E3 DDIM200 original,none,232.19,metrics_n30.csv
+E3 DDIM200 postprocessed,"sharpness=2.2, contrast=1.05",222.72,this cell
+Stable Diffusion baseline.csv,none,223.33,baseline.csv
+Stable Diffusion recomputed,none,223.33,this cell

@@ -1,0 +1,34 @@
+# Данные
+dataset: cifar10        
+data_dir: ./data
+img_size: 32
+img_channels: 3
+classes: [3, 5, 7]   
+batch_size: 128
+num_workers: 2
+
+# Диффузия
+timesteps: 1000
+schedule: linear        # linear или cosine
+beta_start: 0.0001
+beta_end: 0.02
+
+# Модель
+base_ch: 64
+time_dim: 256
+ema_decay: 0.999
+
+# Обучение
+epochs: 150
+lr: 0.0002
+weight_decay: 0.0
+grad_clip: 1.0
+amp: true
+seed: 42
+
+# Логирование и сохранение
+out_dir: ./runs/exp1
+sample_every: 5         # эпох
+save_every: 5           # эпох
+num_sample_images: 16
+log_csv: true

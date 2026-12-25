@@ -1,0 +1,7 @@
+method,sampler,steps,n,fid,generation_s,ms_per_image
+DDPM 1000,ddpm,1000,30,265.31,14.575,485.8
+DDIM 200,ddim,200,30,260.85,3.408,113.6
+DDIM 100,ddim,100,30,260.95,2.159,72.0
+DDIM 50,ddim,50,30,259.07,1.025,34.2
+DDIM 20,ddim,20,30,259.22,0.498,16.6
+DDIM 10,ddim,10,30,259.83,0.315,10.5

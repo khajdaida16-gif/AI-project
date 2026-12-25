@@ -1,0 +1,4 @@
+method,n,fid,generation_s
+E3 DDIM200 postprocessed CFG=3,30,222.72,8.987
+E3 DDIM200 postprocessed CFG=3.0,30,222.72,
+Stable Diffusion baseline.csv,30,223.33,

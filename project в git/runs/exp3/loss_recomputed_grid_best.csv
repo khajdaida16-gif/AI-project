@@ -1,0 +1,2 @@
+epoch,path,best_val_logged,val_recomputed
+302,ema_best.pt,0.10541409876032048,0.1060832169864625

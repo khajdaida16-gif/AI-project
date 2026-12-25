@@ -1,0 +1,49 @@
+# exp3: класс-условный DDPM + CFG, обучение С НУЛЯ (cosine schedule, base_ch=96).
+# CIFAR-10, классы cat/dog/horse (3/5/7), 32x32, <=8 ГБ VRAM.
+# Отличие от exp1/exp2: conditioning по классу, cosine noise schedule,
+# attention на 8x8, стабильный val loss, warmup. Веса exp1/exp2 НЕ совместимы.
+
+# Данные
+dataset: cifar10
+data_dir: ./data
+img_size: 32
+img_channels: 3
+classes: [3, 5, 7]      # cat, dog, horse
+num_classes: 3          # ремап 3/5/7 -> 0/1/2 в data.py
+batch_size: 96          # при OOM: 64 + grad_accum: 2
+grad_accum: 1
+num_workers: 4
+
+# Диффузия (акцент темы — расписание шума)
+timesteps: 1000
+schedule: cosine
+beta_start: 0.0001      # не используется при cosine, оставлено для совместимости
+beta_end: 0.02
+
+# Модель
+base_ch: 96             # ~9.8M (sweet spot для 8 ГБ); при запасе VRAM можно 128
+time_dim: 512
+dropout: 0.1
+attn_8x8: true          # дополнительное self-attention на 8x8
+cond_dropout: 0.1       # 10% -> null-класс для classifier-free guidance
+ema_decay: 0.9995
+
+# Обучение
+epochs: 350
+lr: 0.0002
+lr_schedule: cosine
+warmup_epochs: 5
+eta_min: 0.00002
+weight_decay: 0.0
+grad_clip: 1.0
+amp: true
+seed: 42
+
+# Логирование и сохранение
+out_dir: ./runs/exp3
+sample_every: 25
+save_every: 10
+snapshot_every: 25      # ema_epoch_XXXX.pt для последующего FID-отбора
+num_sample_images: 16
+guidance_eval: 3.0      # CFG на сэмплах во время обучения
+log_csv: true

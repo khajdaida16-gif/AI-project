@@ -1,0 +1,16 @@
+dataset: cifar10
+data_dir: ./data
+classes: [3, 5, 7]
+img_size: 32
+scale: 2
+base_channels: 64
+num_blocks: 8
+batch_size: 64
+num_workers: 2
+epochs: 30
+lr_g: 0.0002
+lr_d: 0.0002
+content_weight: 100.0
+seed: 42
+sample_every: 5
+out_dir: ./runs/sr_gan

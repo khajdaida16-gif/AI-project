@@ -1,0 +1,5 @@
+﻿метод,число_изображений,fid,время_fid_с,ошибка
+Stable Diffusion,300,114.92,214.326,
+Stable Diffusion (cat),100,187.06,81.06,
+Stable Diffusion (dog),100,166.41,76.501,
+Stable Diffusion (horse),100,128.74,91.095,

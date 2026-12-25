@@ -1,0 +1,67 @@
+{
+  "argv": {
+    "seed": 42,
+    "n_total": 300,
+    "n_per_class": 100,
+    "selected_ids": [
+      3,
+      5,
+      7
+    ],
+    "checkpoint": "runs\\exp3\\checkpoints\\ema_best.pt",
+    "ddim_steps": 200,
+    "ddim_guidance": 3.0,
+    "ddim_eta": 0.0,
+    "ddpm_batch_size": 30,
+    "sd_model_id": "runwayml/stable-diffusion-v1-5",
+    "sd_steps": 30,
+    "sd_guidance": 7.5,
+    "sd_size": 512,
+    "sd_out_size": 32,
+    "sd_batch_size": 8,
+    "sd_dtype": "torch.float16",
+    "sd_force_regenerate": false,
+    "reference_dir": "runs\\exp2\\eval\\reference_3000",
+    "cleanfid_mode": "clean",
+    "cleanfid_num_workers": 0,
+    "fid_batch_size": 32,
+    "device": "cuda"
+  },
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "cleanfid": "unknown",
+    "diffusers": "0.43.0",
+    "transformers": "5.24.1",
+    "numpy": "2.5.4",
+    "PIL": "13.0.0"
+  },
+  "reference": {
+    "n_files": 3000,
+    "counts": {
+      "3": 1000,
+      "5": 1000,
+      "7": 1000
+    },
+    "sizes": [
+      [
+        32,
+        32
+      ]
+    ],
+    "manifest_sha256": "d5e3128eba88192150b5792a79d6a41f83a72519fd630557cfc3e9d050546513"
+  },
+  "class_names": [
+    "cat",
+    "dog",
+    "horse"
+  ],
+  "seed_rules": {
+    "ddim_200": "batch seed = SEED + start; class_ids = i % 3",
+    "stable_diffusion": "generator seed = SEED + class_id*100000 + made; batch_size recorded in manifest"
+  },
+  "outputs": {
+    "ddim_200": "C:\\Users\\182\\OneDrive\\Desktop\\Инженерия ИИ\\курсовая\\project\\runs\\exp3\\eval\\fid_final_compare\\ddim_200",
+    "stable_diffusion": "C:\\Users\\182\\OneDrive\\Desktop\\Инженерия ИИ\\курсовая\\project\\runs\\exp3\\eval\\fid_final_compare\\stable_diffusion"
+  }
+}

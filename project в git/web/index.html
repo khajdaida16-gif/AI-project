@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDPM CIFAR-10</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#38bdf8; --border:#334155; --ok:#22c55e; --bad:#ef4444; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:linear-gradient(180deg,#020617,#0f172a); color:var(--text); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .sub { color: var(--muted); margin-bottom: 20px; }
+    .grid { display:grid; grid-template-columns: 360px 1fr; gap: 16px; align-items:start; }
+    .panel { background: rgba(17,24,39,.9); border:1px solid var(--border); border-radius: 14px; padding: 16px; }
+    label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input, select, button { width:100%; padding: 10px 12px; border-radius: 10px; border:1px solid var(--border); background:#0b1220; color:var(--text); }
+    button { cursor:pointer; background:#0ea5e9; border-color:#0ea5e9; color:#04131d; font-weight:700; margin-top:12px; }
+    button.secondary { background:#1f2937; color:var(--text); border-color:var(--border); }
+    button:disabled { opacity:.6; cursor:wait; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .status { display:flex; gap:10px; align-items:center; margin-bottom: 12px; flex-wrap:wrap; }
+    .dot { width:10px; height:10px; border-radius:999px; background:#64748b; }
+    .dot.ok { background:var(--ok); } .dot.bad { background:var(--bad); }
+    .meta { color:var(--muted); font-size:13px; line-height:1.5; white-space:pre-wrap; }
+    .images { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .imgbox { background:#020617; border:1px solid var(--border); border-radius:12px; padding:12px; min-height: 280px; }
+    .imgbox h3 { margin:0 0 8px; font-size:16px; }
+    .imgbox img { width:100%; max-width:512px; image-rendering: pixelated; border-radius:8px; border:1px solid #1f2937; background:#000; display:block; }
+    .small { color:var(--muted); font-size:12px; margin-top:8px; line-height:1.5; }
+    .error { color:#fca5a5; margin-top:10px; font-size:13px; white-space:pre-wrap; }
+    .footer { margin-top:16px; color:var(--muted); font-size:12px; }
+    @media (max-width: 980px) { .grid, .images { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>DDPM (CIFAR-10)</h1>
+    <div class="sub">Генерация изображений 32×32 (cat/dog/horse) через ONNX Runtime. DDPM/DDIM, seed, guidance и сравнение sampler'ов.</div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="status">
+          <div id="healthDot" class="dot"></div>
+          <div id="healthText" class="meta">Проверка /health...</div>
+        </div>
+
+        <label>Режим</label>
+        <select id="mode">
+          <option value="single">Одна генерация</option>
+          <option value="compare">Сравнение sampler/steps</option>
+        </select>
+
+        <label>Класс</label>
+        <select id="classLabel">
+          <option value="all">all (смешанно)</option>
+          <option value="cat">cat</option>
+          <option value="dog">dog</option>
+          <option value="horse">horse</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label>Sampler</label>
+            <select id="sampler">
+              <option value="ddim">DDIM</option>
+              <option value="ddpm">DDPM</option>
+            </select>
+          </div>
+          <div>
+            <label>Steps (для DDIM; DDPM всегда 1000)</label>
+            <input id="steps" type="number" min="1" max="1000" value="50" />
+          </div>
+        </div>
+
+        <div id="compareFields" style="display:none">
+          <div class="row">
+            <div>
+              <label>Правый sampler</label>
+              <select id="rightSampler">
+                <option value="ddim" selected>DDIM</option>
+                <option value="ddpm">DDPM</option>
+              </select>
+            </div>
+            <div>
+              <label>Правые steps (для DDIM)</label>
+              <input id="rightSteps" type="number" min="1" max="1000" value="200" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Число изображений (1-16)</label>
+            <input id="nImages" type="number" min="1" max="16" value="8" />
+          </div>
+          <div>
+            <label>Seed</label>
+            <input id="seed" type="number" min="0" max="2147483647" value="42" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Guidance (CFG)</label>
+            <input id="guidance" type="number" min="0" max="20" step="0.1" value="3.0" />
+          </div>
+          <div>
+            <label>Eta (DDIM, стохастичность)</label>
+            <input id="eta" type="number" min="0" max="1" step="0.05" value="0" />
+          </div>
+        </div>
+
+        <button id="runBtn">Сгенерировать</button>
+        <button id="randomSeedBtn" class="secondary" type="button">Случайный seed</button>
+        <div id="error" class="error"></div>
+
+        <div class="footer">
+          Подсказка: для DDPM всегда используется 1000 шагов (поле Steps игнорируется, медленно на CPU); для быстрого демо — DDIM 50/100/200.<br />
+          При одном seed совпадает только стартовый шум: DDIM при eta=0 детерминирован, а DDPM подмешивает новый шум на каждом шаге, поэтому картинки разные. При steps=1000 и eta=1 DDIM становится стохастическим аналогом DDPM.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="images">
+          <div class="imgbox">
+            <h3 id="leftTitle">Результат</h3>
+            <img id="leftImg" alt="generated" />
+            <div id="leftMeta" class="small"></div>
+          </div>
+          <div class="imgbox" id="rightBox" style="display:none">
+            <h3 id="rightTitle">Сравнение</h3>
+            <img id="rightImg" alt="generated right" />
+            <div id="rightMeta" class="small"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <h3 style="margin:0 0 8px;font-size:16px;">Информация о модели</h3>
+          <div id="modelMeta" class="meta">Загрузка...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const modeEl = $('mode');
+const compareFields = $('compareFields');
+const rightBox = $('rightBox');
+const errEl = $('error');
+const runBtn = $('runBtn');
+
+function showError(msg) { errEl.textContent = msg || ''; }
+function setBusy(v) { runBtn.disabled = v; runBtn.textContent = v ? 'Генерация...' : 'Сгенерировать'; }
+
+function base64ToDataUrl(b64) { return 'data:image/png;base64,' + b64; }
+
+function metaText(r) {
+  const labels = r.resolved_label_names ? r.resolved_label_names.join(', ') : '-';
+  const note = r.sampler === 'ddpm' ? 'DDPM: 1000 шагов, стохастика на каждом шаге' : `DDIM: eta=${r.eta}`;
+  return [
+    `model: ${r.model_version}`,
+    `sampler: ${r.sampler} | steps: ${r.steps} | eta: ${r.eta}`,
+    `guidance: ${r.guidance} | seed: ${r.seed} | n: ${r.n_images}`,
+    `time: ${r.inference_time_ms} ms`,
+    `classes: ${labels}`,
+    note
+  ].join('\n');
+}
+
+async function loadHealth() {
+  try {
+    const r = await fetch('/health');
+    const data = await r.json();
+    const ok = data.status === 'ok' && data.model_loaded;
+    $('healthDot').className = 'dot ' + (ok ? 'ok' : 'bad');
+    $('healthText').textContent = ok
+      ? `Сервис готов. Модель: ${data.model_path}`
+      : `Сервис не готов: ${data.error || 'model not loaded'}`;
+  } catch (e) {
+    $('healthDot').className = 'dot bad';
+    $('healthText').textContent = 'Ошибка /health: ' + e.message;
+  }
+}
+
+async function loadModelInfo() {
+  try {
+    const r = await fetch('/model-info');
+    if (!r.ok) throw new Error((await r.json()).error || r.statusText);
+    const m = await r.json();
+    $('modelMeta').textContent = [
+      `version: ${m.model_version}`,
+      `providers: ${(m.providers || []).join(', ')}`,
+      `input/output: ${m.inputs.map(i=>i.name).join(', ')} -> ${m.outputs.map(o=>o.name).join(', ')}`,
+      `image: ${m.img_channels}x${m.img_size}x${m.img_size} | timesteps: ${m.timesteps} | schedule: ${m.schedule}`,
+      `classes: ${(m.class_names || []).join(', ')} (orig ids: ${(m.class_ids_original||[]).join(', ')})`,
+      `conditional: ${m.conditional}`
+    ].join('\n');
+  } catch (e) {
+    $('modelMeta').textContent = 'Не удалось загрузить /model-info: ' + e.message;
+  }
+}
+
+function syncMode() {
+  const cmp = modeEl.value === 'compare';
+  compareFields.style.display = cmp ? 'block' : 'none';
+  rightBox.style.display = cmp ? 'block' : 'none';
+  $('leftTitle').textContent = cmp ? 'Левая конфигурация' : 'Результат';
+}
+
+modeEl.addEventListener('change', syncMode);
+$('randomSeedBtn').addEventListener('click', () => { $('seed').value = Math.floor(Math.random() * 2147483647); });
+
+$('runBtn').addEventListener('click', async () => {
+  showError('');
+  setBusy(true);
+  const payloadBase = {
+    n_images: Number($('nImages').value),
+    seed: $('seed').value === '' ? null : Number($('seed').value),
+    class_label: $('classLabel').value,
+    guidance: Number($('guidance').value),
+    eta: Number($('eta').value),
+  };
+  try {
+    if (modeEl.value === 'compare') {
+      const payload = {
+        ...payloadBase,
+        left_sampler: $('sampler').value,
+        left_steps: Number($('steps').value),
+        right_sampler: $('rightSampler').value,
+        right_steps: Number($('rightSteps').value),
+      };
+      const r = await fetch('/compare', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || JSON.stringify(data));
+      $('leftImg').src = base64ToDataUrl(data.left.image_grid_png_base64);
+      $('leftMeta').textContent = metaText(data.left);
+      $('rightImg').src = base64ToDataUrl(data.right.image_grid_png_base64);
+      $('rightMeta').textContent = metaText(data.right);
+    } else {
+      const payload = { ...payloadBase, sampler: $('sampler').value, steps: Number($('steps').value) };
+      const r = await fetch('/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || JSON.stringify(data));
+      $('leftImg').src = base64ToDataUrl(data.image_grid_png_base64);
+      $('leftMeta').textContent = metaText(data);
+      $('rightImg').removeAttribute('src');
+      $('rightMeta').textContent = '';
+    }
+  } catch (e) {
+    showError('Ошибка: ' + e.message);
+  } finally {
+    setBusy(false);
+  }
+});
+
+syncMode();
+loadHealth();
+loadModelInfo();
+</script>
+</body>
+</html>
